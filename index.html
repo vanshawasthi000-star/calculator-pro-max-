@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Calculator Pro Max</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+
+<style>
+:root{
+ --bg:#e5e7eb;
+ --card:#e5e7eb;
+ --text:#111;
+ --shadow1:#c5c7cc;
+ --shadow2:#ffffff;
+ --accent:#2563eb;
+}
+body.dark{
+ --bg:#0f172a;
+ --card:#1e293b;
+ --text:#e5e7eb;
+ --shadow1:#020617;
+ --shadow2:#334155;
+}
+
+body{
+ margin:0;
+ font-family:system-ui;
+ background:var(--bg);
+ color:var(--text);
+ transition:.3s;
+}
+
+.app{
+ max-width:420px;
+ margin:20px auto;
+ padding:18px;
+ border-radius:28px;
+ background:var(--card);
+ box-shadow:20px 20px 60px var(--shadow1),-20px -20px 60px var(--shadow2);
+ animation:fadeUp .6s ease;
+}
+
+@keyframes fadeUp{
+ from{opacity:0; transform:translateY(20px)}
+ to{opacity:1; transform:none}
+}
+
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ font-size:22px;
+ font-weight:800;
+ margin-bottom:10px;
+}
+
+.toggle{
+ font-size:14px;
+ cursor:pointer;
+}
+
+.screen{
+ padding:14px;
+ border-radius:18px;
+ box-shadow:inset 6px 6px 12px var(--shadow1),inset -6px -6px 12px var(--shadow2);
+ margin-bottom:10px;
+ transition:.2s;
+}
+#display{
+ width:100%;
+ border:none;
+ background:transparent;
+ font-size:30px;
+ text-align:right;
+ color:var(--text);
+}
+
+.small{
+ font-size:12px;
+ text-align:right;
+ opacity:.7;
+}
+
+.tabs{
+ display:flex;
+ gap:8px;
+ margin:10px 0;
+}
+.tabs button{
+ flex:1;
+ border:none;
+ padding:10px;
+ border-radius:14px;
+ background:var(--card);
+ box-shadow:6px 6px 12px var(--shadow1),-6px -6px 12px var(--shadow2);
+ cursor:pointer;
+ transition:.15s;
+}
+.tabs .active{
+ background:var(--accent);
+ color:#fff;
+ box-shadow:none;
+}
+
+.panel{display:none}
+.panel.active{display:block}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
+}
+
+button.key{
+ padding:16px;
+ border:none;
+ border-radius:16px;
+ background:var(--card);
+ color:var(--text);
+ font-size:16px;
+ box-shadow:6px 6px 12px var(--shadow1),-6px -6px 12px var(--shadow2);
+ cursor:pointer;
+ transition:.12s;
+}
+button.key:active{
+ transform:scale(.95);
+ box-shadow:inset 6px 6px 12px var(--shadow1),inset -6px -6px 12px var(--shadow2);
+}
+
+.eq{background:var(--accent); color:#fff; font-weight:700}
+
+.card{
+ margin-top:10px;
+ padding:12px;
+ border-radius:16px;
+ box-shadow:inset 6px 6px 12px var(--shadow1),inset -6px -6px 12px var(--shadow2);
+}
+
+input{
+ width:100%;
+ margin-top:6px;
+ padding:10px;
+ border:none;
+ border-radius:12px;
+ background:var(--card);
+ color:var(--text);
+ box-shadow:inset 4px 4px 8px var(--shadow1),inset -4px -4px 8px var(--shadow2);
+}
+
+.history{
+ max-height:120px;
+ overflow:auto;
+ font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+<header>
+ Calculator Pro Max
+ <div>
+  <span class="toggle" onclick="toggleSound()">🔊</span>
+  <span class="toggle" onclick="toggleDark()">🌙</span>
+ </div>
+</header>
+
+<div class="screen">
+ <input id="display" readonly>
+ <div class="small" id="memory">M: 0</div>
+</div>
+
+<div class="tabs">
+<button class="active" onclick="tab(0)">Calc</button>
+<button onclick="tab(1)">GST</button>
+<button onclick="tab(2)">EMI</button>
+<button onclick="tab(3)">History</button>
+</div>
+
+<div class="panel active">
+<div class="grid">
+<button class="key" onclick="add('Math.sin(')">sin</button>
+<button class="key" onclick="add('Math.cos(')">cos</button>
+<button class="key" onclick="add('Math.tan(')">tan</button>
+<button class="key" onclick="clr()">C</button>
+
+<button class="key" onclick="add('7')">7</button>
+<button class="key" onclick="add('8')">8</button>
+<button class="key" onclick="add('9')">9</button>
+<button class="key" onclick="add('/')">÷</button>
+
+<button class="key" onclick="add('4')">4</button>
+<button class="key" onclick="add('5')">5</button>
+<button class="key" onclick="add('6')">6</button>
+<button class="key" onclick="add('*')">×</button>
+
+<button class="key" onclick="add('1')">1</button>
+<button class="key" onclick="add('2')">2</button>
+<button class="key" onclick="add('3')">3</button>
+<button class="key" onclick="add('-')">−</button>
+
+<button class="key" onclick="add('0')">0</button>
+<button class="key" onclick="add('.')">.</button>
+<button class="key" onclick="add('+')">+</button>
+<button class="key eq" onclick="calc()">=</button>
+</div>
+</div>
+
+<div class="panel">
+<div class="card">
+<input id="amt" placeholder="Amount">
+<input id="gst" placeholder="GST %">
+<button class="key eq" onclick="gstCalc()">Calculate</button>
+<div class="small" id="gstRes"></div>
+</div>
+</div>
+
+<div class="panel">
+<div class="card">
+<input id="loan" placeholder="Loan Amount">
+<input id="rate" placeholder="Interest % yearly">
+<input id="months" placeholder="Months">
+<button class="key eq" onclick="emiCalc()">Calculate</button>
+<div class="small" id="emiRes"></div>
+</div>
+</div>
+
+<div class="panel">
+<div class="card history" id="hist"></div>
+</div>
+</div>
+
+<script>
+// 🔊 Sound + 📳 Vibration
+const AudioCtx=window.AudioContext||window.webkitAudioContext;
+const audioCtx=new AudioCtx();
+let soundOn=true;
+
+function sound(){
+ if(!soundOn) return;
+ if(audioCtx.state==="suspended") audioCtx.resume();
+ const o=audioCtx.createOscillator();
+ const g=audioCtx.createGain();
+ o.frequency.value=520;
+ g.gain.value=.05;
+ o.connect(g); g.connect(audioCtx.destination);
+ o.start(); o.stop(audioCtx.currentTime+.05);
+ if(navigator.vibrate) navigator.vibrate(10);
+}
+
+// Calculator logic
+const d=display, h=hist; let mem=0;
+function add(v){sound(); d.value+=v}
+function clr(){sound(); d.value=""}
+function calc(){sound(); try{let r=Function("return "+d.value)();h.innerHTML+=`${d.value}=${r}<br>`;d.value=r}catch{d.value="Error"}}
+function tab(i){
+ sound();
+ document.querySelectorAll(".tabs button").forEach((b,j)=>b.classList.toggle("active",i===j));
+ document.querySelectorAll(".panel").forEach((p,j)=>p.classList.toggle("active",i===j));
+}
+function gstCalc(){sound();let a=+amt.value,p=+gst.value;if(a&&p){let g=a*p/100;gstRes.innerText=`GST ₹${g}`}}
+function emiCalc(){sound();let P=+loan.value,R=+rate.value/12/100,N=+months.value;if(P&&R&&N){let e=P*R*Math.pow(1+R,N)/(Math.pow(1+R,N)-1);emiRes.innerText=`EMI ₹${e.toFixed(2)}`}}
+
+function toggleSound(){soundOn=!soundOn}
+function toggleDark(){document.body.classList.toggle("dark")}
+</script>
+
+</body>
+</html>
